@@ -2,9 +2,3 @@
 /public/
 /resources/_gen/
 .hugo_build.lock
-
-# Written by generate.ps1 from the module and the pages before each build.
-/data/examples.json
-/data/commands.json
-/data/colors.json
-/data/presets.json
