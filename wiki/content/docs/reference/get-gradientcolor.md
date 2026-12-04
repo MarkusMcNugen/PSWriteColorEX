@@ -1,6 +1,7 @@
 ---
 title: Get-GradientColor
 weight: 45
+reference: Get-GradientColor
 ---
 
 Returns the colors of a gradient as RGB arrays: one for each of a number of characters, or the

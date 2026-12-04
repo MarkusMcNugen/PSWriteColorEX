@@ -1,6 +1,7 @@
 ---
 title: Test-AnsiSupport
 weight: 90
+reference: Test-AnsiSupport
 ---
 
 Detects the terminal's color support, whether it draws bold as a bold font, whether it can show

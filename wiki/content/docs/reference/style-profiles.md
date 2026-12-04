@@ -1,6 +1,7 @@
 ---
 title: Style profiles
 weight: 60
+reference: [New-ColorStyle, Set-ColorDefault, Get-ColorProfiles, Export-ColorProfile, Import-ColorProfile, Remove-ColorProfile]
 ---
 
 The `PSColorStyle` class, the built-in profiles, and the commands that make, keep, save and remove

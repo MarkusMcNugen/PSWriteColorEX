@@ -1,6 +1,7 @@
 ---
 title: Write-ColorEX
 weight: 10
+reference: Write-ColorEX
 ---
 
 Writes colored and styled text to the host, with padding, alignment, wrapping, markup,

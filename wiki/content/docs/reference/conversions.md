@@ -1,6 +1,7 @@
 ---
 title: Color conversions
 weight: 110
+reference: [Convert-HexToRGB, Convert-RGBToANSI8, Convert-RGBToANSI4, Get-ColorTableWithRGB, Get-LighterRGBColor, Get-LighterColorName, Get-LighterANSI8Color, Get-ColorContrast]
 ---
 
 The commands that convert colors between forms and modes, lighten them and measure their contrast:

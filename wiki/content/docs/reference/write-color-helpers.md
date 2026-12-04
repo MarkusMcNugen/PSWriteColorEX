@@ -1,6 +1,7 @@
 ---
 title: Write-Color helpers
 weight: 20
+reference: [Write-ColorError, Write-ColorWarning, Write-ColorInfo, Write-ColorSuccess, Write-ColorCritical, Write-ColorDebug]
 ---
 
 Six commands that write a message with a built-in style profile: `Write-ColorError`,

@@ -1,6 +1,7 @@
 ---
 title: Format-ColorEX
 weight: 30
+reference: Format-ColorEX
 ---
 
 Returns text with its colors and styles as escape codes, one string per line, as `Write-ColorEX`

@@ -1,6 +1,7 @@
 ---
 title: Colors and names
 weight: 50
+reference: [Register-ColorName, Unregister-ColorName]
 ---
 
 Every form a color parameter takes, the commands that add and remove color names, and the color

@@ -1,6 +1,7 @@
 ---
 title: Show-ColorTable
 weight: 40
+reference: Show-ColorTable
 ---
 
 Writes the color names with a sample of each in every color mode, or a view of the text styles,

@@ -1,6 +1,7 @@
 ---
 title: Measure-DisplayWidth
 weight: 100
+reference: Measure-DisplayWidth
 ---
 
 Measures how many terminal cells a string takes.
