@@ -721,6 +721,23 @@ Describe 'Formatting, color name and profile commands' -Tag 'Unit', 'Commands' {
 
             @($completions.CompletionText) | Should -Be @('CatppuccinFrappe', 'CatppuccinLatte', 'CatppuccinMacchiato', 'CatppuccinMocha')
         }
+
+        It 'Completes a quoted color or gradient name, in a folder holding an entry that starts the same way' {
+            $null = New-Item -ItemType Directory -Path (Join-Path $TestDrive 'out') -Force
+            $colorLine = "Write-ColorEX -Color 'o"
+            $gradientLine = 'Format-ColorEX -BackGroundGradient "o'
+            Push-Location -LiteralPath $TestDrive
+            try {
+                $colors = (TabExpansion2 -inputScript $colorLine -cursorColumn $colorLine.Length).CompletionMatches
+                $gradients = (TabExpansion2 -inputScript $gradientLine -cursorColumn $gradientLine.Length).CompletionMatches
+            }
+            finally {
+                Pop-Location
+            }
+
+            @($colors.CompletionText) | Should -Be @('Olive', 'Orange')
+            @($gradients.CompletionText) | Should -Be @('Ocean', 'Olive', 'Orange')
+        }
     }
 
     Context 'PSColorStyle background gradient, underline and layout properties' {

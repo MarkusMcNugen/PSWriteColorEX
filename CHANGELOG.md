@@ -7,6 +7,16 @@ links to that version's page there. The format follows
 release is one commit, so this file, not the commit log, is the record of what
 changed in it.
 
+## [1.2.2] - 2026-12-18
+
+### Fixed
+
+- Tab completion of a quoted color or gradient name. `-Color 'o` and
+  `-BackGroundGradient "su`, completed with Tab, list the matching names, as
+  they do without the quote. PowerShell hands a completer a quoted word with
+  both of its quotes, and only the opening one was removed, so nothing matched
+  and PowerShell listed the files in the current folder instead.
+
 ## [1.2.1] - 2026-10-21
 
 ### Added
@@ -345,6 +355,7 @@ changed in it.
 
 The first release.
 
+[1.2.2]: https://www.powershellgallery.com/packages/PSWriteColorEX/1.2.2
 [1.2.1]: https://www.powershellgallery.com/packages/PSWriteColorEX/1.2.1
 [1.2.0]: https://www.powershellgallery.com/packages/PSWriteColorEX/1.2.0
 [1.1.0]: https://www.powershellgallery.com/packages/PSWriteColorEX/1.1.0

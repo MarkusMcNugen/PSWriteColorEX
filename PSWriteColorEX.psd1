@@ -3,7 +3,7 @@
     RootModule = 'PSWriteColorEX.psm1'
 
     # Version number of this module.
-    ModuleVersion = '1.2.1'
+    ModuleVersion = '1.2.2'
 
     # Supported PSEditions
     CompatiblePSEditions = @('Desktop', 'Core')
@@ -193,33 +193,10 @@
 
             # ReleaseNotes of this module
             ReleaseNotes = @'
-1.2.1
-
-Added:
-- Twenty-one named gradients, such as Rainbow, Sunset, Ocean and Progress, for -Gradient and -BackGroundGradient.
-- Gradient options: -GradientSpace LinearRGB, OKLCH, HSL, HSV, Lab and LCh, -GradientHue, -GradientEasing (31 curves), -GradientRepeat, -GradientDirection and -GradientSteps.
-- Gradient colors placed with '@', as a percent: 'Gold@40'.
-- Get-GradientColor returns a gradient's colors, for a number of characters or at several places.
-- Get-ColorContrast returns the WCAG contrast ratio of a color on a background.
-- -ColorSupport on Write-ColorEX and Format-ColorEX names the color support to write for.
-- Test-AnsiSupport reports SupportsUnicode; WRITECOLOREX_UNICODE sets it.
-- Import-ColorProfile -Theme: Catppuccin, Solarized, Gruvbox, Dracula, Nord, One Dark, Tokyo Night, PowerShell's own colors and the CSS color names.
-- Show-ColorTable -Styles, -Palette and -Profiles.
-- The about_PSWriteColorEX help topic, a cheat sheet by task.
-
-Changed:
-- In 256 colors, each color is written as the code that looks nearest to it, measured in OKLab.
-- Each gradient stop falls on a character of its own, so every color given is drawn exactly.
-- A text gradient leaves out white space, which shows no text color.
-- -Style reads a list as the array it holds.
-- Every command that returns objects declares their type.
-- Test-AnsiSupport turns on escape codes in a console without compiling C#.
+1.2.2
 
 Fixed:
-- A style value outside its parameter's set gives the parameter check's error and the text is written, inside a try or not.
-- The Write-Color* helpers write a refused profile's error and go on.
-- The module keeps working in a runspace after another runspace that imported it is disposed, in Windows PowerShell 5.1 and PowerShell 7.
-- Runspaces that import the module at the same moment all finish in Windows PowerShell 5.1.
+- Tab completion of a quoted color or gradient name: -Color 'o and -BackGroundGradient "su list the matching names, as they do without the quote, where they listed the files in the current folder.
 
 The full list is in CHANGELOG.md: https://github.com/MarkusMcNugen/PSWriteColorEX/blob/main/CHANGELOG.md
 '@

@@ -3,10 +3,10 @@
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'PowerShell passes a completer five parameters; most completers here read only the word typed.')]
 param()
 
-# The text typed so far, without an opening quote
+# The text typed so far, without its quotes: PowerShell passes a quoted word with both, as 'o'
 function Get-ColorCompletionWord {
     param([string]$Word)
-    return $Word.TrimStart([char]39, [char]34)
+    return $Word.Trim([char]39, [char]34)
 }
 
 $script:ColorNameCompleter = {
