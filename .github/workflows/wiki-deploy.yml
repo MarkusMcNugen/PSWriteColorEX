@@ -6,8 +6,8 @@
 # address this Pages site served and sends the reader to the same page
 # there, keeping the address's anchor; 404.html sends any other address to
 # the wiki's front page. The Variably Constant website's build writes the
-# pages. generate.ps1 fails the deploy when a page shows output the module
-# does not write.
+# pages. generate.ps1 -Check fails the deploy when a page shows output the
+# module does not write, or a committed data file differs from what it writes.
 #
 # Every push to main deploys, with no paths filter.
 name: Deploy Wiki Redirects
@@ -37,7 +37,7 @@ jobs:
       - name: Run the examples through the module
         working-directory: ./wiki
         shell: pwsh
-        run: ./generate.ps1
+        run: ./generate.ps1 -Check
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Upload artifact

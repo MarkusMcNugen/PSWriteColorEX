@@ -62,10 +62,10 @@ jobs:
         shell: pwsh
         run: ./wiki/generate.ps1
 
-      # generate.ps1 also writes the cheat sheet page as the module's help topic, which must be
-      # committed as it writes it
-      - name: Check the help topic matches the cheat sheet
-        run: git diff --exit-code -- en-US
+      # generate.ps1 also writes the cheat sheet page as the module's help topic and the wiki's
+      # data files, which must be committed as it writes them
+      - name: Check the help topic and the wiki's data match the pages
+        run: git diff --exit-code -- en-US wiki/data
 
   windows-powershell:
     name: Windows PowerShell 5.1

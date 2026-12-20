@@ -8,7 +8,7 @@ SHORT DESCRIPTION
 LONG DESCRIPTION
     The sections below give the commands and parameters by task. The
     documentation site has the same sheet, with what each example writes:
-    https://markusmcnugen.github.io/PSWriteColorEX/docs/reference/cheat-sheet/
+    https://wiki.variablyconstant.com/pwrswritecolorex/reference/cheat-sheet/
 
 WRITING
 
@@ -121,7 +121,7 @@ LINKS
     -Link makes each segment a link in terminals that open links, and plain text
     elsewhere.
 
-        PS> Write-ColorEX -Text 'the documentation' -Link 'https://markusmcnugen.github.io/PSWriteColorEX/' -Color Cyan -Underline
+        PS> Write-ColorEX -Text 'the documentation' -Link 'https://wiki.variablyconstant.com/pwrswritecolorex/' -Color Cyan -Underline
 
 PROFILES AND THEMES
 
@@ -253,6 +253,6 @@ COMMANDS
                            (yellow)
 
 SEE ALSO
-    https://markusmcnugen.github.io/PSWriteColorEX/
+    https://wiki.variablyconstant.com/pwrswritecolorex/
     Get-Help Write-ColorEX -Full
     Show-ColorTable

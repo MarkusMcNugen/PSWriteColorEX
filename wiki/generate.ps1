@@ -35,8 +35,19 @@ module's help topic, en-US/about_PSWriteColorEX.help.txt.
 The 16 colors and the console colors are drawn in Windows Terminal's Campbell scheme, and
 command lines are colored as PSReadLine 2.4 colors them by default.
 
+.PARAMETER Check
+Runs every session and compares the pages as without it, but writes no file. Each data file and
+the help topic is compared byte for byte with what the script would write, and each one that
+differs or is missing is listed, a JSON file with the sessions, commands, colors, gradients or
+themes in it that differ. The script exits 1 when a page or a data file differs. The help topic
+ships in the module and changes with its releases, so a stale one is listed apart and does not
+change the exit status.
+
 .EXAMPLE
 pwsh ./generate.ps1
+
+.EXAMPLE
+pwsh ./generate.ps1 -Check
 #>
 [CmdletBinding()]
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'The helpers are the script''s own; a plural names the several things one returns.')]
@@ -44,7 +55,8 @@ pwsh ./generate.ps1
 param(
     [string]$ContentPath = (Join-Path $PSScriptRoot 'content'),
     [string]$DataPath = (Join-Path $PSScriptRoot 'data'),
-    [string]$ModulePath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'PSWriteColorEX.psd1')
+    [string]$ModulePath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'PSWriteColorEX.psd1'),
+    [switch]$Check
 )
 
 $ErrorActionPreference = 'Stop'
@@ -935,7 +947,7 @@ function ConvertTo-AboutTopic([string]$Path, [string]$Topic, $Presets, $Commands
     foreach ($line in (Format-Wrapped $description 4)) { $out.Add($line) }
     $out.Add('')
     $out.Add('LONG DESCRIPTION')
-    foreach ($line in (Format-Wrapped 'The sections below give the commands and parameters by task. The documentation site has the same sheet, with what each example writes: https://markusmcnugen.github.io/PSWriteColorEX/docs/reference/cheat-sheet/' 4)) { $out.Add($line) }
+    foreach ($line in (Format-Wrapped 'The sections below give the commands and parameters by task. The documentation site has the same sheet, with what each example writes: https://wiki.variablyconstant.com/pwrswritecolorex/reference/cheat-sheet/' 4)) { $out.Add($line) }
 
     $inSection = $false
     $paragraph = [System.Collections.Generic.List[string]]::new()
@@ -1029,18 +1041,148 @@ function ConvertTo-AboutTopic([string]$Path, [string]$Topic, $Presets, $Commands
     & $flushTable
     $out.Add('')
     $out.Add('SEE ALSO')
-    $out.Add('    https://markusmcnugen.github.io/PSWriteColorEX/')
+    $out.Add('    https://wiki.variablyconstant.com/pwrswritecolorex/')
     $out.Add('    Get-Help Write-ColorEX -Full')
     $out.Add('    Show-ColorTable')
     return ($out -join "`n") + "`n"
 }
 
+# A record of the data files, by the name a reader knows it by: a session by its page and line, a
+# command, color, gradient, theme or profile by its name. $null for anything else.
+function Get-RecordLabel($Value) {
+    if ($Value -is [System.Collections.IDictionary]) {
+        if ($Value.Contains('page') -and $Value.Contains('line')) {
+            return "$($Value['page']):$($Value['line'])"
+        }
+        if ($Value.Contains('name')) {
+            return [string]$Value['name']
+        }
+    }
+    return $null
+}
+
+# The children of a parsed JSON object or array, each with the label a reader knows it by. An
+# object's children are matched by their keys; an array's by their record labels, since an index
+# moves when an item is added before it, and by index where an item has no label.
+function Get-JsonEntries($Value) {
+    if ($Value -is [System.Collections.IDictionary]) {
+        $keys = @($Value.Keys)
+        $isList = $false
+    } elseif ($Value -is [System.Collections.IList]) {
+        $keys = if ($Value.Count -gt 0) { @(0..($Value.Count - 1)) } else { @() }
+        $isList = $true
+    } else {
+        return $null
+    }
+    $entries = [ordered]@{}
+    foreach ($key in $keys) {
+        $child = $Value[$key]
+        $label = Get-RecordLabel $child
+        if ($isList) {
+            $id = if ($null -ne $label) { $label } else { "[$key]" }
+            if ($entries.Contains($id)) {
+                $id = "$id[$key]"
+            }
+        } else {
+            $id = [string]$key
+        }
+        if ($null -eq $label) {
+            $label = $id
+        }
+        $entries[$id] = [pscustomobject]@{ Label = $label; Value = $child }
+    }
+    return $entries
+}
+
+# The places where two parsed JSON values differ, one line each: a record added, removed or
+# changed, named by its label and by the label it had where that moved, and any other container
+# searched further
+function Get-JsonDifference([string]$Path, $Committed, $Current) {
+    if ((ConvertTo-Json -InputObject $Committed -Depth 64 -Compress) -ceq (ConvertTo-Json -InputObject $Current -Depth 64 -Compress)) {
+        return
+    }
+    $old = Get-JsonEntries $Committed
+    $new = Get-JsonEntries $Current
+    if ($null -eq $old -or $null -eq $new) {
+        $where = if ($Path) { $Path } else { 'the whole file' }
+        "  changed: $where"
+        return
+    }
+    foreach ($id in $new.Keys) {
+        $entry = $new[$id]
+        $place = if ($Path) { "$Path/$($entry.Label)" } else { $entry.Label }
+        if (-not $old.Contains($id)) {
+            "  added: $place"
+            continue
+        }
+        $before = $old[$id]
+        if ($null -ne (Get-RecordLabel $entry.Value)) {
+            if ((ConvertTo-Json -InputObject $before.Value -Depth 64 -Compress) -cne (ConvertTo-Json -InputObject $entry.Value -Depth 64 -Compress)) {
+                if ($before.Label -cne $entry.Label) {
+                    "  changed: $place (was $($before.Label))"
+                } else {
+                    "  changed: $place"
+                }
+            }
+        } else {
+            Get-JsonDifference -Path $place -Committed $before.Value -Current $entry.Value
+        }
+    }
+    foreach ($id in $old.Keys) {
+        if (-not $new.Contains($id)) {
+            $place = if ($Path) { "$Path/$($old[$id].Label)" } else { $old[$id].Label }
+            "  removed: $place"
+        }
+    }
+}
+
+# Writes Text to Path in Encoding through a temporary file. With -Check it writes nothing: a file
+# whose bytes differ from what it would write, or that is missing, goes on the list of file
+# differences, with what differs in it when it holds JSON. With -NoFail it goes on the list of
+# notes instead, which the report shows and the exit status leaves out.
+function Save-Output([string]$Path, [string]$Text, [System.Text.Encoding]$Encoding, [switch]$Json, [switch]$NoFail) {
+    $list = $script:FileDifferences
+    if ($NoFail) {
+        $list = $script:FileNotes
+    }
+    $preamble = $Encoding.GetPreamble()
+    $body = $Encoding.GetBytes($Text)
+    $bytes = [byte[]]::new($preamble.Length + $body.Length)
+    [Array]::Copy($preamble, $bytes, $preamble.Length)
+    [Array]::Copy($body, 0, $bytes, $preamble.Length, $body.Length)
+    if (-not $Check) {
+        $temporary = "$Path.$([guid]::NewGuid().ToString('N')).tmp"
+        [System.IO.File]::WriteAllBytes($temporary, $bytes)
+        Move-Item -LiteralPath $temporary -Destination $Path -Force
+        return
+    }
+    $label = [System.IO.Path]::GetRelativePath((Split-Path -Parent $PSScriptRoot), $Path).Replace('\', '/')
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        $list.Add("${label}: missing")
+        return
+    }
+    $committed = [System.IO.File]::ReadAllBytes($Path)
+    $committedHash = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($committed))
+    if ($committedHash -eq [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($bytes))) {
+        return
+    }
+    $report = [System.Collections.Generic.List[string]]::new()
+    $report.Add("${label}: differs from what the module writes now")
+    if ($Json) {
+        try {
+            $old = ConvertFrom-Json -InputObject ([System.Text.Encoding]::UTF8.GetString($committed)) -AsHashtable -Depth 64 -NoEnumerate
+            $new = ConvertFrom-Json -InputObject $Text -AsHashtable -Depth 64 -NoEnumerate
+            foreach ($line in (Get-JsonDifference -Path '' -Committed $old -Current $new)) { $report.Add($line) }
+        } catch {
+            $report.Add("  the file on disk does not read as JSON: $($_.Exception.Message)")
+        }
+    }
+    $list.Add($report -join "`n")
+}
+
 function Write-Data([string]$Name, $Value) {
-    $path = Join-Path $DataPath $Name
-    $temporary = "$path.$([guid]::NewGuid().ToString('N')).tmp"
     $json = ConvertTo-Json -InputObject $Value -Depth 16 -Compress
-    [System.IO.File]::WriteAllText($temporary, $json, [System.Text.UTF8Encoding]::new($false))
-    Move-Item -LiteralPath $temporary -Destination $path -Force
+    Save-Output -Path (Join-Path $DataPath $Name) -Text $json -Encoding ([System.Text.UTF8Encoding]::new($false)) -Json
 }
 
 # A runspace with the module imported, set as in a terminal with virtual terminal support in the
@@ -1075,10 +1217,14 @@ $ModulePath = (Resolve-Path -LiteralPath $ModulePath).ProviderPath
 # Import-Module PSWriteColorEX finds this checkout
 $savedModulePath = $env:PSModulePath
 $env:PSModulePath = (Split-Path -Parent (Split-Path -Parent $ModulePath)) + [System.IO.Path]::PathSeparator + $env:PSModulePath
-$null = New-Item -ItemType Directory -Force -Path $DataPath
+if (-not $Check) {
+    $null = New-Item -ItemType Directory -Force -Path $DataPath
+}
 
 $examples = [ordered]@{}
 $failures = [System.Collections.Generic.List[string]]::new()
+$script:FileDifferences = [System.Collections.Generic.List[string]]::new()
+$script:FileNotes = [System.Collections.Generic.List[string]]::new()
 $pageCount = 0
 $sessionCount = 0
 $commandCount = 0
@@ -1177,9 +1323,13 @@ try {
         # The cheat sheet as the module's help topic, UTF-8 with a byte order mark so Windows
         # PowerShell 5.1 reads its wide characters
         $topicFolder = Join-Path (Split-Path -Parent $ModulePath) 'en-US'
-        $null = New-Item -ItemType Directory -Force -Path $topicFolder
+        if (-not $Check) {
+            $null = New-Item -ItemType Directory -Force -Path $topicFolder
+        }
         $topic = ConvertTo-AboutTopic -Path (Join-Path $ContentPath 'docs/reference/cheat-sheet.md') -Topic 'about_PSWriteColorEX' -Presets $presetData -Commands $commandData
-        [System.IO.File]::WriteAllText((Join-Path $topicFolder 'about_PSWriteColorEX.help.txt'), $topic, [System.Text.UTF8Encoding]::new($true))
+        # The help topic ships in the module, whose files change in release commits while the wiki
+        # takes commits between them, so under -Check a stale topic is a note, not a failure
+        Save-Output -Path (Join-Path $topicFolder 'about_PSWriteColorEX.help.txt') -Text $topic -Encoding ([System.Text.UTF8Encoding]::new($true)) -NoFail
     } finally {
         $runspace.Dispose()
         Remove-Item -LiteralPath $folder -Recurse -Force -ErrorAction SilentlyContinue
@@ -1198,6 +1348,16 @@ foreach ($failure in $failures) {
     $failure
 }
 "$($failures.Count) differences between the pages and what the module wrote"
-if ($failures.Count -gt 0) {
+if ($Check) {
+    foreach ($difference in $script:FileDifferences) {
+        $difference
+    }
+    "$($script:FileDifferences.Count) files differ from what the script would write"
+    foreach ($note in $script:FileNotes) {
+        $note
+    }
+    "$($script:FileNotes.Count) module files differ from what the script would write; they are committed with the module's next release and do not fail the check"
+}
+if ($failures.Count -gt 0 -or $script:FileDifferences.Count -gt 0) {
     exit 1
 }

@@ -84,7 +84,7 @@ STATUS
 markup tag takes `link=` with an address:
 
 ```powershell
-PS> Write-ColorEX -Text 'See ', 'the documentation' -Link $null, 'https://markusmcnugen.github.io/PSWriteColorEX/' -Color Gray, Cyan
+PS> Write-ColorEX -Text 'See ', 'the documentation' -Link $null, 'https://wiki.variablyconstant.com/pwrswritecolorex/' -Color Gray, Cyan
 See the documentation
 PS> Write-ColorEX -Markup 'Read [link=https://github.com/MarkusMcNugen/PSWriteColorEX underline]the source[/]'
 Read the source

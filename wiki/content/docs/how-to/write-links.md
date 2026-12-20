@@ -12,7 +12,7 @@ Kitty and GNOME Terminal, open it; other terminals show the text alone.
 `-Link` takes an address for each segment, in turn. `$null` leaves a segment without a link:
 
 ```powershell
-PS> Write-ColorEX -Text 'Read ', 'the documentation' -Link $null, 'https://markusmcnugen.github.io/PSWriteColorEX/' -Color Gray, Cyan
+PS> Write-ColorEX -Text 'Read ', 'the documentation' -Link $null, 'https://wiki.variablyconstant.com/pwrswritecolorex/' -Color Gray, Cyan
 Read the documentation
 ```
 
@@ -33,6 +33,6 @@ a terminal.
 ## The whole script
 
 ```powershell
-$docs = 'https://markusmcnugen.github.io/PSWriteColorEX/'
+$docs = 'https://wiki.variablyconstant.com/pwrswritecolorex/'
 Write-ColorEX -Text 'Read ', 'the documentation' -Link $null, $docs -Color Gray, Cyan
 ```

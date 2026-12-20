@@ -194,7 +194,7 @@ text in the window.
 `-Link` makes each segment a link in terminals that open links, and plain text elsewhere.
 
 ```powershell
-PS> Write-ColorEX -Text 'the documentation' -Link 'https://markusmcnugen.github.io/PSWriteColorEX/' -Color Cyan -Underline
+PS> Write-ColorEX -Text 'the documentation' -Link 'https://wiki.variablyconstant.com/pwrswritecolorex/' -Color Cyan -Underline
 the documentation
 ```
 

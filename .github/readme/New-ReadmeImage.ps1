@@ -104,7 +104,7 @@ try {
         Format-ColorEX -Text ', '
         Format-ColorEX -Text 'highlighted patterns' -Highlight @{ 'highlighted' = 'black on yellow' }
         Format-ColorEX -Text ', '
-        Format-ColorEX -Text 'links' -Color '#3B78FF' -Underline -Link 'https://markusmcnugen.github.io/PSWriteColorEX/docs/how-to/write-links/'
+        Format-ColorEX -Text 'links' -Color '#3B78FF' -Underline -Link 'https://wiki.variablyconstant.com/pwrswritecolorex/how-to/write-links/'
         Format-ColorEX -Text ', padding that counts emoji and CJK characters correctly, and '
         Format-ColorEX -Text 'logging to a file' -Faint
         Format-ColorEX -Text '. It finds what your terminal supports and falls back gracefully where it supports less.'
